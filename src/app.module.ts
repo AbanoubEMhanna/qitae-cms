@@ -20,7 +20,7 @@ import { AuditLog } from './audit-log/audit-log.entity';
       password: process.env.DB_PASSWORD || 'postgres',
       database: process.env.DB_NAME || 'qitae',
       entities: [User, Content, AuditLog],
-      synchronize: true, // Auto-create tables in dev; use migrations in production
+      synchronize: process.env.NODE_ENV !== 'production',
     }),
     EventEmitterModule.forRoot(),
     RedisCacheModule,

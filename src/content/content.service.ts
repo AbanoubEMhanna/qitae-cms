@@ -104,7 +104,7 @@ export class ContentService {
       changes: dto,
     });
 
-    return saved;
+    return this.findOneOrFail(saved.id);
   }
 
   // ─── Submit for Review (Draft → In_Review) ──────────────
@@ -195,9 +195,9 @@ export class ContentService {
       // Editors can only see their own drafts
       qb.andWhere('content.createdById = :userId', { userId: user.id });
     } else if (user.role === Role.REVIEWER) {
-      // Reviewers can only see In_Review content
-      qb.andWhere('content.status = :status', {
-        status: ContentStatus.IN_REVIEW,
+      // Reviewers see in_review + published content
+      qb.andWhere('content.status IN (:...statuses)', {
+        statuses: [ContentStatus.IN_REVIEW, ContentStatus.PUBLISHED],
       });
     }
     // Admins see everything
@@ -294,10 +294,11 @@ export class ContentService {
     }
     if (
       user.role === Role.REVIEWER &&
-      content.status !== ContentStatus.IN_REVIEW
+      content.status !== ContentStatus.IN_REVIEW &&
+      content.status !== ContentStatus.PUBLISHED
     ) {
       throw new ForbiddenException(
-        'Reviewers can only view content in review',
+        'Reviewers can only view content in review or published',
       );
     }
   }
